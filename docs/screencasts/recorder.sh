@@ -77,6 +77,10 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 # This non-login shell doesn't activate conda. Node lives in the npm env;
 # R lives in base and must be visible before Neovim evaluates R.nvim's cond.
 export PATH="$HOME/miniforge/envs/npm/bin:$HOME/opt/bin:$HOME/miniforge/bin:$PATH"
+# These demos launch nvim directly rather than through Ropen.
+case "$(basename "$DRIVER")" in
+  r-nvim_instructions.sh|r-nvim2_instructions.sh) export R_NVIM_ENABLED=1 ;;
+esac
 cd /dotfiles
 rm -f /tmp/nvim.sock "$FAILURE_LOG"
 

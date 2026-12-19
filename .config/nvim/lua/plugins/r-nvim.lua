@@ -16,9 +16,10 @@ end
 return {
   "R-nvim/R.nvim",
 
-  -- Only load the plugin if we can find an executable for R.
+  -- Require R_NVIM_ENABLED; avoids nvimcom installing into R environments
+  -- unless you really mean it
   cond = function()
-    return vim.fn.executable("R") == 1
+    return vim.env.R_NVIM_ENABLED == "1" and vim.fn.executable("R") == 1
   end,
 
   opts = {
