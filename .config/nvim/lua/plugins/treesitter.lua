@@ -132,7 +132,7 @@ return {
           vim.wo.foldenable = false
 
           -- Markdown and ReST indentation interferes with wrapping bulleted lists.
-          if language ~= "markdown" and language ~= "rst" then
+          if language ~= "markdown" and language ~= "rst" and language ~= "yaml" then
             vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
           end
         end,
