@@ -1932,9 +1932,8 @@ Initial setup
 
 1. When running on an HPC, add the line above to your :file:`~/.Rprofile`.
 2. Activate the environment containing R before starting nvim, then open an
-   R or Rmd file. lazy.nvim installs R.nvim at startup; it is configured with
-   ``lazy = false`` but **does not load at all if R is not on PATH when nvim
-   starts**. Wait for installation to finish, then quit.
+   R or Rmd file. lazy.nvim installs R.nvim at startup, but it remains disabled
+   in ordinary nvim sessions. Wait for installation to finish, then quit.
 3. Follow the instructions below. Note that when first running ``Ropen`` for
    a version of R, you will see notices at the bottom about installing nvimcom
    and setting up tab completions. This process times out after a set number of
@@ -1998,12 +1997,15 @@ There are three major differences compared to using toggleterm.
      - compiles it against the R version on the path
      - stores it in :file:`~/R/nvimcom/<X.Y.Z>` (that's the sidecar library)
 
+   - sets ``R_NVIM_ENABLED=1`` for the editor process to enable R.nvim
    - sets the ``R_LIBS_USER`` env var to point to the sidecar library for this
      version of R containing the compiled ``nvimcom``
    - With all that set up, then runs ``nvim <filename>`` to open the file.
 
 
-R.nvim loads at startup when R is on ``PATH``; its editing behavior and
+R.nvim loads at startup only when ``Ropen`` sets ``R_NVIM_ENABLED=1`` and R
+is on ``PATH``. Opening an R or Rmd file with plain ``nvim`` does not load it.
+The opt-in applies to the whole editor session; its editing behavior and
 buffer-local mappings are scoped to R-related filetypes.
 
 R.nvim uses ``<localleader>`` instead of ``<leader>``. This essentially

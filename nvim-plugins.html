@@ -3014,6 +3014,7 @@ delete them.</p>
 <li><p>2026-11-20 <a class="reference external" href="https://github.com/daler/dotfiles/commit/cd643a3">cd643a3</a> <em>much improved treesitter config to work with recent version</em></p></li>
 <li><p>2026-11-20 <a class="reference external" href="https://github.com/daler/dotfiles/commit/e06294f">e06294f</a> <em>set up folds inside init</em></p></li>
 <li><p>2026-11-21 <a class="reference external" href="https://github.com/daler/dotfiles/commit/b0866bb">b0866bb</a> <em>tweak lazy-loading and triggers for plugins</em></p></li>
+<li><p>2026-12-20 <a class="reference external" href="https://github.com/daler/dotfiles/commit/72aa832">72aa832</a> <em>disable treesitter wrap for yaml</em></p></li>
 </ul>
 </div></details><details><summary>Config</summary><div class="details"><p>This can be found in <code class="file docutils literal notranslate"><span class="pre">.config/nvim/lua/plugins/treesitter.lua</span></code>:</p>
 <div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Treesitter provides sophisticated syntax highlighting and code inspection.</span>
@@ -3150,7 +3151,7 @@ delete them.</p>
 <span class="w">          </span><span class="nv">vim</span><span class="p">.</span><span class="py">wo</span><span class="p">.</span><span class="py">foldenable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
 
 <span class="w">          </span><span class="c1">-- Markdown and ReST indentation interferes with wrapping bulleted lists.</span>
-<span class="w">          </span><span class="kr">if</span><span class="w"> </span><span class="nv">language</span><span class="w"> </span><span class="o">~=</span><span class="w"> </span><span class="s2">"markdown"</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="nv">language</span><span class="w"> </span><span class="o">~=</span><span class="w"> </span><span class="s2">"rst"</span><span class="w"> </span><span class="kr">then</span>
+<span class="w">          </span><span class="kr">if</span><span class="w"> </span><span class="nv">language</span><span class="w"> </span><span class="o">~=</span><span class="w"> </span><span class="s2">"markdown"</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="nv">language</span><span class="w"> </span><span class="o">~=</span><span class="w"> </span><span class="s2">"rst"</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="nv">language</span><span class="w"> </span><span class="o">~=</span><span class="w"> </span><span class="s2">"yaml"</span><span class="w"> </span><span class="kr">then</span>
 <span class="w">            </span><span class="nv">vim</span><span class="p">.</span><span class="py">bo</span><span class="p">.</span><span class="py">indentexpr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"v:lua.require'nvim-treesitter'.indentexpr()"</span>
 <span class="w">          </span><span class="kr">end</span>
 <span class="w">        </span><span class="kr">end</span><span class="p">,</span>
@@ -4339,9 +4340,8 @@ on an HPC system.</p>
 <ol class="arabic simple">
 <li><p>When running on an HPC, add the line above to your <code class="file docutils literal notranslate"><span class="pre">~/.Rprofile</span></code>.</p></li>
 <li><p>Activate the environment containing R before starting nvim, then open an
-R or Rmd file. lazy.nvim installs R.nvim at startup; it is configured with
-<code class="docutils literal notranslate"><span class="pre">lazy</span> <span class="pre">=</span> <span class="pre">false</span></code> but <strong>does not load at all if R is not on PATH when nvim
-starts</strong>. Wait for installation to finish, then quit.</p></li>
+R or Rmd file. lazy.nvim installs R.nvim at startup, but it remains disabled
+in ordinary nvim sessions. Wait for installation to finish, then quit.</p></li>
 <li><p>Follow the instructions below. Note that when first running <code class="docutils literal notranslate"><span class="pre">Ropen</span></code> for
 a version of R, you will see notices at the bottom about installing nvimcom
 and setting up tab completions. This process times out after a set number of
@@ -4402,11 +4402,14 @@ want to use R.nvim.</p>
 <li><p>stores it in <code class="file docutils literal notranslate"><span class="pre">~/R/nvimcom/&lt;X.Y.Z&gt;</span></code> (that’s the sidecar library)</p></li>
 </ul>
 </li>
+<li><p>sets <code class="docutils literal notranslate"><span class="pre">R_NVIM_ENABLED=1</span></code> for the editor process to enable R.nvim</p></li>
 <li><p>sets the <code class="docutils literal notranslate"><span class="pre">R_LIBS_USER</span></code> env var to point to the sidecar library for this
 version of R containing the compiled <code class="docutils literal notranslate"><span class="pre">nvimcom</span></code></p></li>
 <li><p>With all that set up, then runs <code class="docutils literal notranslate"><span class="pre">nvim</span> <span class="pre">&lt;filename&gt;</span></code> to open the file.</p></li>
 </ul>
-</div></details><p>R.nvim loads at startup when R is on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>; its editing behavior and
+</div></details><p>R.nvim loads at startup only when <code class="docutils literal notranslate"><span class="pre">Ropen</span></code> sets <code class="docutils literal notranslate"><span class="pre">R_NVIM_ENABLED=1</span></code> and R
+is on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>. Opening an R or Rmd file with plain <code class="docutils literal notranslate"><span class="pre">nvim</span></code> does not load it.
+The opt-in applies to the whole editor session; its editing behavior and
 buffer-local mappings are scoped to R-related filetypes.</p>
 <p>R.nvim uses <code class="docutils literal notranslate"><span class="pre">&lt;localleader&gt;</span></code> instead of <code class="docutils literal notranslate"><span class="pre">&lt;leader&gt;</span></code>. This essentially
 allows another whole namespace in which to put shortcuts.</p>
@@ -4520,6 +4523,9 @@ structures</p></td>
 <li><p>2026-08-29 <a class="reference external" href="https://github.com/daler/dotfiles/commit/4a8113e">4a8113e</a> <em>fix buf for r-nvim</em></p></li>
 <li><p>2026-08-29 <a class="reference external" href="https://github.com/daler/dotfiles/commit/5ca103e">5ca103e</a> <em>Nvim 0.12.5 (#75)</em></p></li>
 <li><p>2026-11-22 <a class="reference external" href="https://github.com/daler/dotfiles/commit/4127338">4127338</a> <em>improve toggleterm and r.nvim, esp their interaction</em></p></li>
+<li><p>2026-12-19 <a class="reference external" href="https://github.com/daler/dotfiles/commit/107c209">107c209</a> <em>be more explicit about r.nvim usage</em></p></li>
+<li><p>2026-12-19 <a class="reference external" href="https://github.com/daler/dotfiles/commit/2d272fc">2d272fc</a> <em>send lines to r-nvim more consistently</em></p></li>
+<li><p>2026-12-20 <a class="reference external" href="https://github.com/daler/dotfiles/commit/996c026">996c026</a> <em>Merge pull request #79 from daler/r-nvim-tweaks</em></p></li>
 </ul>
 </div></details><details><summary>Config</summary><div class="details"><p>This can be found in <code class="file docutils literal notranslate"><span class="pre">.config/nvim/lua/plugins/r-nvim.lua</span></code>:</p>
 <div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span class="c1">-- Integration with a running R interpreter</span>
@@ -4540,9 +4546,10 @@ structures</p></td>
 <span class="kr">return</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="s2">"R-nvim/R.nvim"</span><span class="p">,</span>
 
-<span class="w">  </span><span class="c1">-- Only load the plugin if we can find an executable for R.</span>
+<span class="w">  </span><span class="c1">-- Require R_NVIM_ENABLED; avoids nvimcom installing into R environments</span>
+<span class="w">  </span><span class="c1">-- unless you really mean it</span>
 <span class="w">  </span><span class="nv">cond</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kr">function</span><span class="p">()</span>
-<span class="w">    </span><span class="kr">return</span><span class="w"> </span><span class="nv">vim</span><span class="p">.</span><span class="py">fn</span><span class="p">.</span><span class="nf">executable</span><span class="p">(</span><span class="s2">"R"</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="kr">return</span><span class="w"> </span><span class="nv">vim</span><span class="p">.</span><span class="py">env</span><span class="p">.</span><span class="py">R_NVIM_ENABLED</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"1"</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="nv">vim</span><span class="p">.</span><span class="py">fn</span><span class="p">.</span><span class="nf">executable</span><span class="p">(</span><span class="s2">"R"</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">  </span><span class="kr">end</span><span class="p">,</span>
 
 <span class="w">  </span><span class="nv">opts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
@@ -4581,14 +4588,17 @@ structures</p></td>
 <span class="w">        </span><span class="c1">-- With parenblock disabled, RDSendLine sends just the current line.</span>
 <span class="w">        </span><span class="nv">vim</span><span class="p">.</span><span class="py">keymap</span><span class="p">.</span><span class="nf">set</span><span class="p">(</span><span class="s2">"n"</span><span class="p">,</span><span class="w"> </span><span class="s2">"gxx"</span><span class="p">,</span><span class="w"> </span><span class="kr">function</span><span class="p">()</span>
 <span class="w">          </span><span class="nf">r_or_toggleterm</span><span class="p">(</span><span class="kr">function</span><span class="p">()</span>
-<span class="w">            </span><span class="nv">vim</span><span class="p">.</span><span class="py">api</span><span class="p">.</span><span class="nf">nvim_feedkeys</span><span class="p">(</span><span class="nv">vim</span><span class="p">.</span><span class="nf">keycode</span><span class="p">(</span><span class="s2">"&lt;Plug&gt;RDSendLine"</span><span class="p">),</span><span class="w"> </span><span class="s2">"m"</span><span class="p">,</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
-<span class="w">          </span><span class="kr">end</span><span class="p">,</span><span class="w"> </span><span class="s2">":ToggleTermSendCurrentLine&lt;CR&gt;&lt;CR&gt;"</span><span class="p">)</span>
+<span class="w">            </span><span class="nb">require</span><span class="p">(</span><span class="s2">"r.send"</span><span class="p">).</span><span class="nf">line</span><span class="p">()</span>
+<span class="w">            </span><span class="kr">if</span><span class="w"> </span><span class="nv">vim</span><span class="p">.</span><span class="py">v</span><span class="p">.</span><span class="py">count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kr">then</span>
+<span class="w">              </span><span class="nv">vim</span><span class="p">.</span><span class="nf">cmd</span><span class="p">(</span><span class="s2">"normal! j"</span><span class="p">)</span>
+<span class="w">            </span><span class="kr">end</span>
+<span class="w">          </span><span class="kr">end</span><span class="p">,</span><span class="w"> </span><span class="s2">":ToggleTermSendCurrentLine&lt;CR&gt;"</span><span class="p">)</span>
 <span class="w">        </span><span class="kr">end</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">buffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Send current line to R.nvim or toggleterm"</span><span class="w"> </span><span class="p">})</span>
 
 <span class="w">        </span><span class="nv">vim</span><span class="p">.</span><span class="py">keymap</span><span class="p">.</span><span class="nf">set</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span><span class="w"> </span><span class="s2">"gx"</span><span class="p">,</span><span class="w"> </span><span class="kr">function</span><span class="p">()</span>
 <span class="w">          </span><span class="nf">r_or_toggleterm</span><span class="p">(</span><span class="kr">function</span><span class="p">()</span>
-<span class="w">            </span><span class="nv">vim</span><span class="p">.</span><span class="py">api</span><span class="p">.</span><span class="nf">nvim_feedkeys</span><span class="p">(</span><span class="nv">vim</span><span class="p">.</span><span class="nf">keycode</span><span class="p">(</span><span class="s2">"&lt;Plug&gt;RSendSelection"</span><span class="p">),</span><span class="w"> </span><span class="s2">"m"</span><span class="p">,</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
-<span class="w">          </span><span class="kr">end</span><span class="p">,</span><span class="w"> </span><span class="s2">":ToggleTermSendVisualSelection&lt;CR&gt;&lt;CR&gt;"</span><span class="p">)</span>
+<span class="w">            </span><span class="nb">require</span><span class="p">(</span><span class="s2">"r.send"</span><span class="p">).</span><span class="nf">selection</span><span class="p">()</span>
+<span class="w">          </span><span class="kr">end</span><span class="p">,</span><span class="w"> </span><span class="s2">"'&lt;,'&gt;ToggleTermSendVisualSelection"</span><span class="p">)</span>
 <span class="w">        </span><span class="kr">end</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">buffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nv">desc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Send selection to R.nvim or toggleterm"</span><span class="w"> </span><span class="p">})</span>
 
 <span class="w">        </span><span class="nv">vim</span><span class="p">.</span><span class="py">keymap</span><span class="p">.</span><span class="nf">set</span><span class="p">(</span><span class="s2">"n"</span><span class="p">,</span><span class="w"> </span><span class="s2">"&lt;leader&gt;cd"</span><span class="p">,</span><span class="w"> </span><span class="kr">function</span><span class="p">()</span>
