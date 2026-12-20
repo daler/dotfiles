@@ -16,9 +16,10 @@ end
 return {
   "R-nvim/R.nvim",
 
-  -- Only load the plugin if we can find an executable for R.
+  -- Require R_NVIM_ENABLED; avoids nvimcom installing into R environments
+  -- unless you really mean it
   cond = function()
-    return vim.fn.executable("R") == 1
+    return vim.env.R_NVIM_ENABLED == "1" and vim.fn.executable("R") == 1
   end,
 
   opts = {
@@ -57,14 +58,17 @@ return {
         -- With parenblock disabled, RDSendLine sends just the current line.
         vim.keymap.set("n", "gxx", function()
           r_or_toggleterm(function()
-            vim.api.nvim_feedkeys(vim.keycode("<Plug>RDSendLine"), "m", false)
-          end, ":ToggleTermSendCurrentLine<CR><CR>")
+            require("r.send").line()
+            if vim.v.count == 0 then
+              vim.cmd("normal! j")
+            end
+          end, ":ToggleTermSendCurrentLine<CR>")
         end, { buffer = 0, desc = "Send current line to R.nvim or toggleterm" })
 
         vim.keymap.set("x", "gx", function()
           r_or_toggleterm(function()
-            vim.api.nvim_feedkeys(vim.keycode("<Plug>RSendSelection"), "m", false)
-          end, ":ToggleTermSendVisualSelection<CR><CR>")
+            require("r.send").selection()
+          end, "'<,'>ToggleTermSendVisualSelection")
         end, { buffer = 0, desc = "Send selection to R.nvim or toggleterm" })
 
         vim.keymap.set("n", "<leader>cd", function()

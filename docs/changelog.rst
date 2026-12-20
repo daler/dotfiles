@@ -1,6 +1,20 @@
 Changelog
 =========
 
+2026-12-19
+----------
+
+**nvim**
+
+r.nvim now will only be enabled when the ``R_NVIM_ENABLED`` env var is set,
+which it now is when running the ``Ropen`` function. Previously, it would be
+active when opening an R or Rmd file with R on the path, which could result in
+the associated nvimcom package being compiled and installed in the active
+R environment (which might be unexpected).
+
+If you do always want it to be used, you can set ``R_NVIM_ENABLED=1`` in your
+:file:`~/.extra`.
+
 2026-11-25
 ----------
 

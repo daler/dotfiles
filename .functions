@@ -205,7 +205,9 @@ Ropen() {
 
     # Prepend the sidecar to R_LIBS_USER (keeping the normal user library too).
     sidecar_lib="$HOME/R/nvimcom/$r_version"
-    R_LIBS_USER="$sidecar_lib:${R_LIBS_USER:-$HOME/R/library}" $EDITOR "$@"
+
+    # R.nvim plugin config will only be active if R_NVIM_ENABLED is set.
+    R_NVIM_ENABLED=1 R_LIBS_USER="$sidecar_lib:${R_LIBS_USER:-$HOME/R/library}" $EDITOR "$@"
 }
 
 # ---------------------------------------------------------------------------
