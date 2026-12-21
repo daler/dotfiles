@@ -56,13 +56,18 @@
 <section id="id1">
 <h2>2026-12-19<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
 <p><strong>nvim</strong></p>
-<p>r.nvim now will only be enabled when the <code class="docutils literal notranslate"><span class="pre">R_NVIM_ENABLED</span></code> env var is set,
+<ul>
+<li><p>r.nvim now will only be enabled when the <code class="docutils literal notranslate"><span class="pre">R_NVIM_ENABLED</span></code> env var is set,
 which it now is when running the <code class="docutils literal notranslate"><span class="pre">Ropen</span></code> function. Previously, it would be
-active when opening an R or Rmd file with R on the path, which could result in
-the associated nvimcom package being compiled and installed in the active
+active when opening an R or Rmd file with R on the path, which could result
+in the associated nvimcom package being compiled and installed in the active
 R environment (which might be unexpected).</p>
 <p>If you do always want it to be used, you can set <code class="docutils literal notranslate"><span class="pre">R_NVIM_ENABLED=1</span></code> in your
 <code class="file docutils literal notranslate"><span class="pre">~/.extra</span></code>.</p>
+</li>
+<li><p>disable treesitter wrapping for yaml files. When wrapping comments, lines
+under the first had an extra indent; this fixes it.</p></li>
+</ul>
 </section>
 <section id="id2">
 <h2>2026-11-25<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
